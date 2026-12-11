@@ -1,0 +1,58 @@
+// Importa os modulos fs e path
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Caminho do arquivo JSON
+const lista = path.join(__dirname, 'maquinas.json');
+
+// Le os dados do JSON e converte para array
+function carregarDados() {
+    if (!fs.existsSync(lista)) return [];
+    const texto = fs.readFileSync(lista, 'utf8');
+    if (!texto.trim()) return [];
+    return JSON.parse(texto);
+}
+
+// Grava o array atualizado no arquivo JSON
+function salvarMaquinas(maquinas) {
+    fs.writeFileSync(lista, JSON.stringify(maquinas, null, 2), 'utf8');
+}
+
+// Funcao para atualizar varios dados da maquina protegendo o ID original
+function atualizarMaquina(id, dadosAtualizados) {
+    const maquinas = carregarDados();
+    // O .findIndex() retorna a posicao (indice) da maquina no array; se nao achar, retorna -1
+    const indice = maquinas.findIndex((m) => m.id === id);
+
+    // Se o indice for -1, a maquina nao existe
+    if (indice === -1) {
+        console.warn(`[AVISO] Maquina com ID ${id} nao foi encontrada`);
+        return false;
+    }
+
+    // TRAVA DE SEGURANCA: verifica se tentaram mandar um campo "id" diferente do ID original
+    if ("id" in dadosAtualizados && dadosAtualizados.id !== id) {
+        console.warn("[SEGURANCA] Nao e permitido alterar o ID bloqueado. O ID original foi mantido.");
+        // O comando delete apaga a propriedade 'id' de dentro de dadosAtualizados para nao sobrescrever
+        delete dadosAtualizados.id;
+    }
+
+    // Spread operator (...): copia todos os dados antigos da maquina e sobrescreve so os campos novos
+    maquinas[indice] = {
+        ...maquinas[indice],
+        ...dadosAtualizados
+    };
+
+    // Salva a lista atualizada no disco
+    salvarMaquinas(maquinas);
+    console.log(`[SUCESSO] Maquina ID ${id} atualizada com sucesso`);
+    return true;
+}
+
+// Teste tentando alterar setor, status e forcar mudanca de ID para 888 (a trava vai barrar o 888)
+console.log("Teste de atualizacao seguro");
+atualizarMaquina(3, {
+    setor: "Estampagem Pesada",
+    status: "manutencao",
+    id: 888
+});
