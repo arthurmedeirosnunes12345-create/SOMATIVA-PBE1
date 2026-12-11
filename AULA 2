@@ -1,0 +1,22 @@
+// Importa a funcao carregarDados de dentro do arquivo aula1.js usando desestruturacao
+const { carregarDados } = require('./aula1');
+
+// Funcao que recebe a lista de maquinas e o ID que queremos procurar
+function buscarPorId(maquinas, id) {
+    // O metodo .find() percorre a lista e devolve o primeiro item que tiver o id igual ao procurado
+    const encontrada = maquinas.find((m) => m.id === id);
+    // Se encontrou, devolve a maquina; se deu undefined (nao achou), devolve null
+    return encontrada ?? null;
+}
+
+// Carrega todas as maquinas do arquivo JSON
+const lista = carregarDados();
+
+// Testa buscando a maquina de ID 2
+const busca1 = buscarPorId(lista, 2);
+// Operador ternario (? :): se busca1 existir, mostra o nome; se for null, avisa que nao encontrou
+console.log("Busca ID 2:", busca1 ? busca1.nome : "Maquina nao encontrada");
+
+// Testa buscando um ID 99 que nao existe na lista
+const busca2 = buscarPorId(lista, 99);
+console.log("Busca ID 99:", busca2 ? busca2.nome : "Maquina nao encontrada");
