@@ -1,0 +1,48 @@
+// Importa os modulos fs e path
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Define o caminho do arquivo JSON
+const lista = path.join(__dirname, 'maquinas.json');
+
+// Carrega o arquivo JSON na memoria
+function carregarDados() {
+    if (!fs.existsSync(lista)) return [];
+    const texto = fs.readFileSync(lista, 'utf8');
+    if (!texto.trim()) return [];
+    return JSON.parse(texto);
+}
+
+// Salva o array atualizado de volta no arquivo JSON
+function salvarMaquinas(maquinas) {
+    fs.writeFileSync(lista, JSON.stringify(maquinas, null, 2), 'utf8');
+}
+
+// Funcao para alterar apenas o status de uma maquina especifica pelo ID
+function atualizarStatus(id, novoStatus) {
+    // Carrega todas as maquinas
+    const maquinas = carregarDados();
+
+    // Busca o objeto da maquina que possui o ID informado
+    const maquina = maquinas.find((m) => m.id === id);
+
+    // Se nao encontrar nenhuma maquina (!maquina), mostra aviso e encerra retornando false
+    if (!maquina) {
+        console.warn(`[AVISO] Maquina com ID ${id} nao foi encontrada`);
+        return false;
+    }
+
+    // Guarda o status antigo apenas para mostrar no log depois
+    const statusAnterior = maquina.status;
+    // Altera o status do objeto direto na memoria
+    maquina.status = novoStatus;
+    // Salva a alteracao no arquivo JSON
+    salvarMaquinas(maquinas);
+    console.log(`[SUCESSO] Maquina ID ${id} alterada: ${statusAnterior} -> ${novoStatus}`);
+    return true;
+}
+
+// Testes da funcao:
+console.log("=== Teste exercicio 6: Atualizar Status ===");
+atualizarStatus(2, "operacional"); // Atualiza a maquina ID 2 que estava em manutencao
+atualizarStatus(999, "operacional"); // Testa um ID inexistente para validar o aviso
