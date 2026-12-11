@@ -1,0 +1,51 @@
+// Importa os modulos fs e path
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Importa a funcao de salvar que foi criada na aula4
+const { salvarMaquinas } = require('./aula4');
+
+// Guarda o caminho do arquivo maquinas.json
+const lista = path.join(__dirname, 'maquinas.json');
+
+// Funcao para ler os dados atuais do arquivo JSON
+function carregarDados() {
+    if (!fs.existsSync(lista)) {
+        return [];
+    }
+    const texto = fs.readFileSync(lista, 'utf-8');
+    if (!texto.trim()) {
+        return [];
+    }
+    return JSON.parse(texto);
+}
+
+// Funcao para cadastrar uma nova maquina verificando antes se o ID ja existe
+function adicionarMaquinaComValidacao(novaMaquina) {
+    // Carrega a lista atual de maquinas do disco
+    const maquinas = carregarDados();
+
+    // O metodo .some() retorna true se PELO MENOS UMA maquina ja tiver o mesmo ID
+    const idJaExiste = maquinas.some((m) => m.id === novaMaquina.id);
+
+    // Se o ID ja existir, exibe erro no console e usa 'return false' para parar a funcao aqui
+    if (idJaExiste) {
+        console.error(`[ERRO] Operacao cancelada: Ja existe uma maquina com o ID ${novaMaquina.id}.`);
+        return false;
+    }
+
+    // O .push() adiciona a nova maquina no final da lista
+    maquinas.push(novaMaquina);
+    // Grava a lista atualizada no arquivo JSON
+    salvarMaquinas(maquinas);
+    console.log(`[SUCESSO] Maquina ${novaMaquina.nome} adicionada com sucesso!`);
+    return true;
+}
+
+// Testes de gravacao:
+// Tenta cadastrar com ID 1 (ja existe, entao deve bloquear e dar erro)
+adicionarMaquinaComValidacao({ id: 1, nome: "Torno", setor: "usinagem", status: "operacional" });
+// Tenta cadastrar com ID 5 (nao existe, entao deve salvar normalmente)
+adicionarMaquinaComValidacao({ id: 5, nome: "Guilhotina Hidraulica", setor: "Corte", status: "operacional" });
+
+module.exports = { salvarMaquinas };
