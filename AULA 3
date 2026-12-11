@@ -1,0 +1,27 @@
+// Importa a funcao carregarDados do arquivo aula1.js
+const { carregarDados } = require('./aula1');
+
+// Funcao que gera um resumo das maquinas no terminal
+function gerarRelatoriosStatus(maquinas) {
+    console.log("=== RELATORIO DO SUPERVISOR ===");
+
+    // Mostra o tamanho total da lista de maquinas
+    console.log(`Total de maquinas cadastradas: ${maquinas.length}`);
+
+    // O .filter() cria uma nova lista apenas com as maquinas que tem status igual a "manutencao"
+    const emManutencao = maquinas.filter((m) => m.status === "manutencao");
+    console.log(`Maquinas em manutencao: ${emManutencao.length}`);
+    // O .forEach() passa por cada maquina filtrada e imprime o ID e o nome dela
+    emManutencao.forEach((m) => console.log(` - ID ${m.id}: ${m.nome}`));
+
+    // Filtra apenas as maquinas que pertencem ao setor "usinagem"
+    const setorUsinagem = maquinas.filter((m) => m.setor === "usinagem");
+    console.log(`Maquinas no setor de Usinagem: ${setorUsinagem.length}`);
+}
+
+// Carrega os dados do JSON e roda a funcao de relatorio para testar
+const lista = carregarDados();
+gerarRelatoriosStatus(lista);
+
+// Exporta a funcao caso outro arquivo precise
+module.exports = { carregarDados };
