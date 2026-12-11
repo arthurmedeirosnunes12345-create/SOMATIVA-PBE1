@@ -1,0 +1,46 @@
+// Importa o modulo fs (File System) para ler e mexer com arquivos no computador
+const fs = require('node:fs');
+// Importa o modulo path para montar o caminho das pastas sem erro de sistema operacional
+const path = require("node:path");
+
+// Junta a pasta atual (__dirname) com o nome do arquivo 'maquinas.json'
+const CAMINHO_ARQUIVO = path.join(__dirname, 'maquinas.json');
+
+// Funcao responsavel por ler o arquivo JSON e transformar em lista (array) do JavaScript
+function carregarDados() {
+    // O try/catch tenta rodar o codigo; se der algum erro grave, ele cai no catch sem travar o sistema
+    try {
+        // Verifica se o arquivo 'maquinas.json' NAO existe na pasta
+        if (!fs.existsSync(CAMINHO_ARQUIVO)) {
+            console.warn("Aviso: 'maquinas.json' nao encontrado. Iniciando lista vazia.");
+            // Retorna uma lista vazia para o programa conseguir continuar
+            return [];
+        }
+
+        // Le todo o conteudo do arquivo como texto usando padrao de acentos utf-8
+        const texto = fs.readFileSync(CAMINHO_ARQUIVO, 'utf-8');
+
+        // O .trim() tira espacos vazios; se o arquivo estiver em branco, retorna lista vazia
+        if (!texto.trim()) {
+            return [];
+        }
+
+        // Converte o texto do arquivo JSON para um array de objetos que o JavaScript entende
+        return JSON.parse(texto);
+
+    } catch (erro) {
+        // Caso o JSON esteja corrompido ou com erro de sintaxe, mostra o erro no terminal e retorna lista vazia
+        console.error("Erro critico ao carregar dados:", erro.message);
+        return [];
+    }
+}
+
+// Chama a funcao para carregar os dados e guarda na variavel
+const dados = carregarDados();
+// Mostra no terminal quantas maquinas foram encontradas usando .length
+console.log("Maquinas carregadas com sucesso:", dados.length);
+
+// Exporta a funcao carregarDados para poder ser usada em outros arquivos (aula2, aula3, etc.)
+module.exports = {
+    carregarDados
+};
