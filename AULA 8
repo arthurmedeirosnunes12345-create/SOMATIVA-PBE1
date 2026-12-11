@@ -1,0 +1,44 @@
+// Importa os modulos fs e path
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Caminho do arquivo JSON
+const lista = path.join(__dirname, 'maquinas.json');
+
+// Carrega o array de maquinas do arquivo JSON
+function carregarDados() {
+    if (!fs.existsSync(lista)) return [];
+    const texto = fs.readFileSync(lista, 'utf-8');
+    if (!texto.trim()) return [];
+    return JSON.parse(texto);
+}
+
+// Salva o array atualizado no arquivo JSON
+function salvarMaquinas(maquinas) {
+    fs.writeFileSync(lista, JSON.stringify(maquinas, null, 2), 'utf-8');
+}
+
+// Funcao para excluir uma maquina da lista pelo ID
+function removerMaquina(id) {
+    const maquinas = carregarDados();
+    // Busca a posicao (indice) da maquina no array usando findIndex
+    const indice = maquinas.findIndex((m) => m.id === id);
+
+    // Se retornar -1, o ID nao existe na lista
+    if (indice === -1) {
+        console.warn(`[AVISO] Nenhuma maquina encontrada com o ID ${id}. Nada a ser removido.`);
+        return false;
+    }
+
+    // O .splice(indice, 1) remove 1 item naquela posicao e devolve o item removido dentro de um array
+    const [maquinaRemovida] = maquinas.splice(indice, 1);
+
+    // Grava a lista ja sem a maquina removida no arquivo JSON
+    salvarMaquinas(maquinas);
+    console.log(`[SUCESSO] Maquina '${maquinaRemovida.nome}' (ID: ${maquinaRemovida.id}) foi excluida.`);
+    return true;
+}
+
+// Teste removendo a maquina de ID 5 (que foi criada na aula 5)
+console.log("Teste - Remover Maquina");
+removerMaquina(5);
