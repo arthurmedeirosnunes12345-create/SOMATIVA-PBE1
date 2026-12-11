@@ -1,0 +1,29 @@
+// Importa os modulos fs e path do Node.js
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Define o caminho completo ate o arquivo maquinas.json
+const CAMINHO_ARQUIVO = path.join(__dirname, 'maquinas.json');
+
+// Funcao que recebe a lista atualizada e salva dentro do arquivo JSON
+function salvarMaquinas(maquinas) {
+    // JSON.stringify converte o array do JavaScript em texto JSON formatado com 2 espacos de identacao
+    const jsonTexto = JSON.stringify(maquinas, null, 2);
+
+    // Escreve o texto dentro do arquivo no disco (sobrescrevendo o conteudo antigo)
+    fs.writeFileSync(CAMINHO_ARQUIVO, jsonTexto, 'utf-8');
+    console.log("Base de dados atualizada no disco com sucesso.");
+}
+
+// Cria uma lista inicial com 3 objetos de maquinas para popular o arquivo
+const dadosParaGravar = [
+    { id: 1, nome: "Torno CNC", setor: "usinagem", status: "operacional" },
+    { id: 2, nome: "Fresadora Ferramentaria", setor: "usinagem", status: "manutencao" },
+    { id: 3, nome: "Prensa 50T", setor: "Estamparia", status: "operacional" }
+];
+
+// Chama a funcao passando a lista inicial para salvar no arquivo
+salvarMaquinas(dadosParaGravar);
+
+// Exporta a funcao salvarMaquinas para ser usada no arquivo aula5.js
+module.exports = { salvarMaquinas };
